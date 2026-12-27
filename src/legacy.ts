@@ -18,7 +18,7 @@ export function legacy(pkg: t.Package, options: LegacyOptions = {}): t.Path | t.
 		isSTRING = typeof browser == 'string';
 
 	if (browser && !fields.includes('browser')) {
-		fields.unshift('browser');
+		fields = ['browser', ...fields];
 		// "module-a" -> "module-a"
 		// "./path/file.js" -> "./path/file.js"
 		// "foobar/path/file.js" -> "./path/file.js"
