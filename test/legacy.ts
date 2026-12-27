@@ -114,6 +114,19 @@ describe('options.browser', it => {
 		assert.is(output, './build/main.js');
 	});
 
+	it('should not change shared fields for a subsequent non-browser lookup', () => {
+		let fields = ['main', 'module'];
+		assert.is(legacy(pkg, { browser: true, fields }), './build/browser.js');
+		assert.is(legacy(pkg, { fields }), './build/main.js');
+		assert.equal(fields, ['main', 'module']);
+	});
+
+	it('should accept a frozen fields array', () => {
+		let fields = ['main', 'module'];
+		Object.freeze(fields);
+		assert.is(legacy(pkg, { browser: true, fields }), './build/browser.js');
+	});
+
 	// https://github.com/defunctzombie/package-browser-field-spec
 	it('should resolve object format', () => {
 		let pkg: Package = {
