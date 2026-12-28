@@ -249,6 +249,23 @@ describe('$.imports', it => {
 		pass(pkg, './cheese/hello/world.js.mjs', '#key/hello/world.js');
 	});
 
+	it('imports ignores keys with more than one wildcard', () => {
+		let pkg: Package = {
+			name: 'foobar',
+			imports: {
+				'#key/*': './valid/*.js',
+				'#key/**/*': './invalid.js'
+			}
+		};
+
+		pass(pkg, './valid/test.js', '#key/test');
+		pass(pkg, './valid/**/*.js', '#key/**/*');
+
+		pkg.imports = { '#key/**/*': './invalid.js' };
+		fail(pkg, '#key/test', '#key/test');
+		fail(pkg, '#key/**/*', '#key/**/*');
+	});
+
 	it('imports["#key/dir*"]', () => {
 		let pkg: Package = {
 			"name": "foobar",
@@ -944,6 +961,27 @@ describe('$.exports', it => {
 		pass(pkg, './cheese/hello.js.mjs', 'hello.js');
 		pass(pkg, './cheese/hello.js.mjs', 'foobar/hello.js');
 		pass(pkg, './cheese/hello/world.js.mjs', './hello/world.js');
+	});
+
+	it('exports ignores keys with more than one wildcard', () => {
+		let pkg: Package = {
+			name: 'foobar',
+			exports: {
+				'./*': './cjs/*.js',
+				'./**/*': './cjs/**/*.js'
+			}
+		};
+
+		pass(pkg, './cjs/test.js', './test');
+		pass(pkg, './cjs/a/b.js', './a/b');
+		pass(pkg, './cjs/**/*.js', './**/*');
+
+		pkg.exports = { './**/*': './invalid.js' };
+		fail(pkg, './test', './test');
+		fail(pkg, './**/*', './**/*');
+
+		pkg.exports = { './**/*/': './invalid/' };
+		fail(pkg, './**/*/test', './**/*/test');
 	});
 
 	it('exports["./dir*"]', () => {

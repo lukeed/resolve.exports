@@ -23,7 +23,7 @@ export function walk(name: string, mapping: Mapping, input: string, options?: t.
 	let entry = toEntry(name, input);
 	let c = conditions(options || {});
 
-	let m: Value|void = mapping[entry];
+	let m: Value|void = entry.includes('*') ? void 0 : mapping[entry];
 	let v: string[]|void, replace: string|void;
 
 	if (m === void 0) {
@@ -34,23 +34,22 @@ export function walk(name: string, mapping: Mapping, input: string, options?: t.
 		let key: Entry;
 
 		for (key in mapping) {
+			tmp = key.indexOf('*', 1);
+			if (tmp !== -1 && key.indexOf('*', tmp + 1) !== -1) continue;
+
 			if (longest && key.length < longest.length) {
 				// do not allow "./" to match if already matched "./foo*" key
 			} else if (key[key.length - 1] === '/' && entry.startsWith(key)) {
 				replace = entry.substring(key.length);
 				longest = key;
-			} else if (key.length > 1) {
-				tmp = key.indexOf('*', 1);
+			} else if (tmp !== -1) {
+				match = RegExp(
+					'^' + key.substring(0, tmp) + '(.*)' + key.substring(1+tmp) + '$'
+				).exec(entry);
 
-				if (!!~tmp) {
-					match = RegExp(
-						'^' + key.substring(0, tmp) + '(.*)' + key.substring(1+tmp) + '$'
-					).exec(entry);
-
-					if (match && match[1]) {
-						replace = match[1];
-						longest = key;
-					}
+				if (match && match[1]) {
+					replace = match[1];
+					longest = key;
 				}
 			}
 		}
