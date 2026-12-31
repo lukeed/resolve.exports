@@ -138,6 +138,11 @@ describe('options.browser', it => {
 			legacy(pkg, { browser: 'foobar/server/only.js' }),
 			'./shims/client-only.js'
 		);
+
+		assert.is(
+			legacy(pkg, { browser: 'foobar/server/only.js', fields: ['browser'] }),
+			'./shims/client-only.js'
+		);
 	});
 
 	it('should allow object format to "ignore" modules/files :: string', () => {
@@ -163,6 +168,11 @@ describe('options.browser', it => {
 			legacy(pkg, { browser: 'foobar/foo.js' }),
 			false
 		);
+
+		assert.is(
+			legacy(pkg, { browser: 'foobar/foo.js', fields: ['browser'] }),
+			false
+		);
 	});
 
 	it('should return the `browser` string (entry) if no custom mapping :: string', () => {
@@ -186,6 +196,15 @@ describe('options.browser', it => {
 			}),
 			'./hello.js'
 		);
+
+		assert.is(
+			legacy(pkg, { browser: 'foobar/hello.js', fields: ['browser'] }),
+			'./hello.js'
+		);
+	});
+
+	it('should keep an empty browser entry when no mapping matches', () => {
+		assert.is(legacy({name: 'foobar', browser: {}}, {browser: '', fields: ['browser']}), '');
 	});
 
 	it('should return the full "browser" object :: true', () => {
