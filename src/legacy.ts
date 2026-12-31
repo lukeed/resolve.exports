@@ -23,6 +23,8 @@ export function legacy(pkg: t.Package, options: LegacyOptions = {}): t.Path | t.
 		// "./path/file.js" -> "./path/file.js"
 		// "foobar/path/file.js" -> "./path/file.js"
 		if (isSTRING) browser = $.toEntry(pkg.name, browser as string, true);
+	} else if (isSTRING && browser) {
+		browser = $.toEntry(pkg.name, browser as string, true);
 	}
 
 	for (; i < fields.length; i++) {
